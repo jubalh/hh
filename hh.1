@@ -1,0 +1,156 @@
+.\" SPDX-License-Identifier: MIT
+.TH HH 1 hh\-VERSION
+.SH NAME
+hh \- minimalist filesystem-based XMPP client
+.SH SYNOPSIS
+.B hh
+.B \-j
+.I jid
+.RB [ \-p
+.IR pass " | " \-k
+.IR env_var ]
+.RB [ \-d
+.IR dir ]
+.RB [ \-s
+.IR host ]
+.RB [ \-P
+.IR port ]
+.RB [ \-v ]
+.SH DESCRIPTION
+.B hh
+is a minimalist filesystem-based XMPP client.
+It creates an XMPP directory tree structured around your account JID and contact JIDs.
+In every directory, an
+.I in
+and an
+.I out
+file are placed.
+.PP
+The root
+.I in
+file is used to send commands to the client. The root
+.I out
+file logs connection status, subscription events, and server notices.
+For every contact or MUC, a subdirectory is created with its own
+.I in
+and
+.I out
+files.
+.SH OPTIONS
+.TP
+.BI \-j " jid"
+JID to connect with (e.g. user@example.com).
+.TP
+.BI \-p " pass"
+Account password in plain text.
+.TP
+.BI \-k " env_var"
+Environment variable name containing the account password.
+.TP
+.BI \-d " dir"
+Directory where the XMPP tree is created (default: ./xmpp).
+.TP
+.BI \-s " host"
+Server hostname override.
+.TP
+.BI \-P " port"
+Server port override (default: 5222).
+.TP
+.B \-v
+Print version information to stdout and exit.
+.SH DIRECTORIES
+.TP
+.BI <dir>/<my_bare_jid>/
+Root account directory containing the master
+.I in
+and
+.I out
+files.
+.TP
+.BI <dir>/<my_bare_jid>/<contact_jid>/
+Directory for 1:1 chat with
+.IR contact_jid .
+.TP
+.BI <dir>/<my_bare_jid>/<muc_jid>/
+Directory for MUC
+.IR muc_jid .
+.SH ROOT COMMANDS
+Commands are written to the root
+.I in
+file:
+.TP
+.BI "m " "jid [text]"
+Message contact JID
+.I jid
+and optionally send initial
+.IR text .
+.TP
+.BI "c " "jid"
+Close conversation
+.IR jid .
+If
+.I jid
+is a MUC, also leaves the MUC.
+.TP
+.BI "j " "room@domain/nick"
+Join MUC
+.I room@domain
+using nickname
+.IR nick .
+.TP
+.BI "s " "state [message]"
+Update presence status.
+.I state
+must be one of
+.BR o " (online), " a " (away), " d " (dnd), or " x " (xa)."
+.I message
+is an optional status message.
+.TP
+.BI "+ " "jid"
+Subscribe to JID
+.IR jid "'s presence or accept an incoming subscription request."
+.TP
+.BI "\- " "jid"
+Unsubscribe from JID
+.IR jid "'s presence or decline an incoming request."
+.TP
+.BI "r " "jid"
+Remove JID
+.I jid
+from the roster.
+.TP
+.B q
+Disconnect and quit
+.BR hh .
+.SH SENDING MESSAGES
+Lines written to a contact or MUC
+.I in
+file are sent directly as messages.
+.SH OUTPUT FORMAT
+.TP
+.B Messages:
+YYYY-MM-DD HH:MM:SS <sender> message text
+.TP
+.B Multi-line continuations:
+| continuation line
+.TP
+.B Status/Events:
+YYYY-MM-DD HH:MM:SS -- event description
+.SH EXAMPLES
+Start hh:
+.IP
+hh \-j alice@example.com \-p secret \-d ~/xmpp
+.PP
+Open chat and send message:
+.IP
+echo "Hello Bob" > ~/xmpp/alice@example.com/bob@example.com/in
+.PP
+Read chat messages:
+.IP
+tail \-f ~/xmpp/alice@example.com/bob@example.com/out
+.PP
+Join MUC:
+.IP
+echo "j dev@conference.example.com/alice" > ~/xmpp/alice@example.com/in
+.SH AUTHORS
+Michael Vetter <jubalh@iodoru.org>
